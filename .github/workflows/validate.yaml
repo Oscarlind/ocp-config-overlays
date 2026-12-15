@@ -1,0 +1,36 @@
+name: Validate Kustomize
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: ocp-config-overlays
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ github.repository_owner }}/ocp-config-base
+          ref: main
+          path: ocp-config-base
+          persist-credentials: false
+      - name: Record input revisions
+        run: |
+          git -C ocp-config-base rev-parse HEAD
+          git -C ocp-config-overlays rev-parse HEAD
+      - name: Install lab Kustomize
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 'https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v5.4.3/kustomize_v5.4.3_linux_amd64.tar.gz' -o kustomize.tar.gz
+          echo '3669470b454d865c8184d6bce78df05e977c9aea31c30df3c669317d43bcc7a7  kustomize.tar.gz' | sha256sum --check
+          tar -xzf kustomize.tar.gz kustomize
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Build all cluster targets
+        run: python3 ocp-config-overlays/ci/validate.py
