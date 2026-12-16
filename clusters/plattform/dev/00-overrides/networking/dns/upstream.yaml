@@ -3,4 +3,4 @@ kind: ConfigMap
 metadata:
   name: dns-config
 data:
-  upstream: "PATCH_ME"
+  upstream: "192.0.2.10"
