@@ -4,3 +4,6 @@ resources:
   - ../../../../00-overrides/networking/dns
 namePrefix: clu001-
 
+
+commonAnnotations:
+  example.com/managed-by: gitops
