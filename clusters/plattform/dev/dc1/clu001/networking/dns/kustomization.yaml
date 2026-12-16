@@ -6,4 +6,4 @@ namePrefix: clu001-
 
 
 commonAnnotations:
-  example.com/managed-by: gitops
+  example.com/managed-by: PATCH_ME
